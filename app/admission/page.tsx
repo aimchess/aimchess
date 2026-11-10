@@ -84,6 +84,8 @@ export default function PublicAdmissionPage() {
     paymentNotes: "",
   });
 
+  const [isUAELocked, setIsUAELocked] = useState(false);
+
   // Check URL params for country or mode
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -91,7 +93,10 @@ export default function PublicAdmissionPage() {
       const urlCountry = params.get("country");
       if (urlCountry) {
         const normalized = urlCountry.toLowerCase();
-        if (normalized === "uae") setFormData((prev) => ({ ...prev, country: "UAE" }));
+        if (normalized === "uae") {
+          setFormData((prev) => ({ ...prev, country: "UAE" }));
+          setIsUAELocked(true);
+        }
         else if (normalized === "india") setFormData((prev) => ({ ...prev, country: "India" }));
         else if (normalized === "usa") setFormData((prev) => ({ ...prev, country: "USA" }));
         else if (normalized === "uk") setFormData((prev) => ({ ...prev, country: "UK" }));
@@ -618,17 +623,24 @@ export default function PublicAdmissionPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">Country & Currency</label>
-                    <select
-                      name="country"
-                      value={formData.country}
-                      onChange={handleChange}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20 transition-all font-medium"
-                    >
-                      <option value="India">🇮🇳 India (INR ₹)</option>
-                      <option value="UAE">🇦🇪 United Arab Emirates (AED د.إ)</option>
-                      <option value="USA">🇺🇸 United States (USD $)</option>
-                      <option value="UK">🇬🇧 United Kingdom & International (USD $)</option>
-                    </select>
+                    {isUAELocked ? (
+                      <div className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 font-semibold flex items-center justify-between">
+                        <span>🇦🇪 United Arab Emirates (AED د.إ)</span>
+                        <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">UAE Official</span>
+                      </div>
+                    ) : (
+                      <select
+                        name="country"
+                        value={formData.country}
+                        onChange={handleChange}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20 transition-all font-medium"
+                      >
+                        <option value="India">🇮🇳 India (INR ₹)</option>
+                        <option value="UAE">🇦🇪 United Arab Emirates (AED د.إ)</option>
+                        <option value="USA">🇺🇸 United States (USD $)</option>
+                        <option value="UK">🇬🇧 United Kingdom & International (USD $)</option>
+                      </select>
+                    )}
                   </div>
                 </div>
               </div>
