@@ -344,7 +344,7 @@ export default function UAEFeesPage() {
                     </td>
                     <td className="py-4 px-4 text-right">
                       <Link
-                        href={`/admission?country=uae&type=${selectedFormat}${row.classes ? `&classes=${row.classes}` : ''}`}
+                        href={`/admission?country=uae&type=${selectedFormat}`}
                         className="inline-flex items-center gap-1 text-xs font-bold text-white bg-slate-900 hover:bg-black px-3 py-1.5 rounded-lg transition-all"
                       >
                         <span>Enroll</span>
@@ -490,7 +490,7 @@ export default function UAEFeesPage() {
           <div className="flex items-center gap-4">
             <Link href="/admission?country=uae" className="hover:text-sky-600">UAE Admission</Link>
             <Link href="/payment" className="hover:text-sky-600">India Payments</Link>
-            <a href="https://classroom.aimchessacademy.com/uae" className="hover:text-sky-600">classroom.aimchessacademy.com/uae</a>
+            <a href="https://aimchessacademy.com" className="hover:text-sky-600">aimchessacademy.com</a>
           </div>
         </div>
       </footer>

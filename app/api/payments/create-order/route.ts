@@ -17,8 +17,6 @@ const packagePricingMap: Record<string, { price: number; admissionFee: number }>
   'pkg-group-inter-8': { price: 1700, admissionFee: 0 },
   'pkg-group-inter-w1': { price: 900, admissionFee: 0 },
   'pkg-group-inter-w2': { price: 1700, admissionFee: 0 },
-  'pkg-group-16': { price: 3200, admissionFee: 0 },
-  'pkg-group-24': { price: 4500, admissionFee: 0 },
 
   // 1-on-1 Coaching
   'pkg-oto-4': { price: 3000, admissionFee: 0 },
