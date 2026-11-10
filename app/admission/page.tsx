@@ -103,6 +103,10 @@ export default function PublicAdmissionPage() {
           setSessionType(t as any);
         }
       }
+      const urlClasses = params.get("classes");
+      if (urlClasses && (urlClasses === "16" || urlClasses === "24")) {
+        setGroupLevelFilter("ALL");
+      }
     }
   }, []);
 
@@ -144,6 +148,14 @@ export default function PublicAdmissionPage() {
   // Auto-switch group level filter based on student stage
   useEffect(() => {
     if (sessionType === "GROUP") {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const urlClasses = params.get("classes");
+        if (urlClasses === "16" || urlClasses === "24") {
+          setGroupLevelFilter("ALL");
+          return;
+        }
+      }
       if (formData.stage === "INTERMEDIATE" || formData.stage === "ADVANCED") {
         setGroupLevelFilter("INTERMEDIATE");
       } else {
@@ -157,6 +169,17 @@ export default function PublicAdmissionPage() {
   // Keep selected package in sync with active session type and filters
   useEffect(() => {
     if (filteredPackages.length > 0 && (!selectedPackage || selectedPackage.type !== sessionType || !filteredPackages.some((p) => p.id === selectedPackage.id))) {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const urlClasses = params.get("classes");
+        if (urlClasses) {
+          const classMatch = filteredPackages.find((p) => p.totalClasses === parseInt(urlClasses, 10));
+          if (classMatch) {
+            setSelectedPackage(classMatch);
+            return;
+          }
+        }
+      }
       if (sessionType === "GROUP") {
         const isInterAdv = formData.stage === "INTERMEDIATE" || formData.stage === "ADVANCED";
         const matched = filteredPackages.find((p) =>
@@ -920,7 +943,7 @@ export default function PublicAdmissionPage() {
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
                       }`}
                     >
-                      <span>All Levels (4 Packages)</span>
+                      <span>All Group Packages</span>
                     </button>
 
                     <button
@@ -1012,7 +1035,13 @@ export default function PublicAdmissionPage() {
                             </span>
                           )}
                           <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                            {pkg.totalClasses === 4 ? "Weekly 1 Class (4 / Mo)" : pkg.totalClasses === 8 ? "Weekly 2 Classes (8 / Mo)" : `${pkg.totalClasses} Classes`}
+                            {pkg.type === "GROUP" && (pkg.totalClasses === 16 || pkg.totalClasses === 24)
+                              ? `${pkg.totalClasses} Classes Program`
+                              : pkg.totalClasses === 4
+                              ? "Weekly 1 Class (4 / Mo)"
+                              : pkg.totalClasses === 8
+                              ? "Weekly 2 Classes (8 / Mo)"
+                              : `${pkg.totalClasses} Classes`}
                           </span>
                         </div>
 
