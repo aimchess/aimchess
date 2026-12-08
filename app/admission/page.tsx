@@ -47,6 +47,9 @@ interface PackageItem {
   admissionFeeUSD?: number;
   priceAED?: number;
   admissionFeeAED?: number;
+  priceMYR?: number;
+  admissionFeeMYR?: number;
+  onlyCountries?: string[];
   tag?: string;
   tagline?: string;
   subtext?: string;
@@ -85,6 +88,7 @@ export default function PublicAdmissionPage() {
   });
 
   const [isUAELocked, setIsUAELocked] = useState(false);
+  const [isMalaysiaLocked, setIsMalaysiaLocked] = useState(false);
 
   // Check URL params for country or mode
   useEffect(() => {
@@ -96,6 +100,9 @@ export default function PublicAdmissionPage() {
         if (normalized === "uae") {
           setFormData((prev) => ({ ...prev, country: "UAE" }));
           setIsUAELocked(true);
+        } else if (normalized === "malaysia" || normalized === "my") {
+          setFormData((prev) => ({ ...prev, country: "Malaysia" }));
+          setIsMalaysiaLocked(true);
         }
         else if (normalized === "india") setFormData((prev) => ({ ...prev, country: "India" }));
         else if (normalized === "usa") setFormData((prev) => ({ ...prev, country: "USA" }));
@@ -132,10 +139,16 @@ export default function PublicAdmissionPage() {
     fetchPackages();
   }, []);
 
-  // Filter packages by session type and optional group level filter
+  // Filter packages by session type, country exclusivity, and optional group level filter
   const filteredPackages = packages.filter((p) => {
     if (p.type !== sessionType) return false;
-    if (sessionType === "GROUP" && groupLevelFilter !== "ALL") {
+    if (p.onlyCountries && p.onlyCountries.length > 0 && !p.onlyCountries.includes(formData.country)) {
+      return false;
+    }
+    if (formData.country === "Malaysia" && p.type === "GROUP" && (!p.onlyCountries || !p.onlyCountries.includes("Malaysia"))) {
+      return false;
+    }
+    if (sessionType === "GROUP" && formData.country !== "Malaysia" && groupLevelFilter !== "ALL") {
       if (groupLevelFilter === "BEGINNER") {
         return p.stage === "BEGINNER" || p.id.includes("beginner");
       }
@@ -148,7 +161,7 @@ export default function PublicAdmissionPage() {
 
   // Auto-switch group level filter based on student stage
   useEffect(() => {
-    if (sessionType === "GROUP") {
+    if (sessionType === "GROUP" && formData.country !== "Malaysia") {
       if (formData.stage === "INTERMEDIATE" || formData.stage === "ADVANCED") {
         setGroupLevelFilter("INTERMEDIATE");
       } else {
@@ -157,12 +170,23 @@ export default function PublicAdmissionPage() {
     } else {
       setGroupLevelFilter("ALL");
     }
-  }, [sessionType, formData.stage]);
+  }, [sessionType, formData.stage, formData.country]);
 
   // Keep selected package in sync with active session type and filters
   useEffect(() => {
     if (filteredPackages.length > 0 && (!selectedPackage || selectedPackage.type !== sessionType || !filteredPackages.some((p) => p.id === selectedPackage.id))) {
-      if (sessionType === "GROUP") {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const urlClasses = params.get("classes");
+        if (urlClasses) {
+          const classMatch = filteredPackages.find((p) => p.totalClasses === parseInt(urlClasses, 10));
+          if (classMatch) {
+            setSelectedPackage(classMatch);
+            return;
+          }
+        }
+      }
+      if (sessionType === "GROUP" && formData.country !== "Malaysia") {
         const isInterAdv = formData.stage === "INTERMEDIATE" || formData.stage === "ADVANCED";
         const matched = filteredPackages.find((p) =>
           isInterAdv
@@ -174,7 +198,7 @@ export default function PublicAdmissionPage() {
         setSelectedPackage(filteredPackages[0]);
       }
     }
-  }, [sessionType, packages, groupLevelFilter, formData.stage]);
+  }, [sessionType, packages, groupLevelFilter, formData.stage, formData.country]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -259,6 +283,17 @@ export default function PublicAdmissionPage() {
       };
     }
 
+    if (formData.country === "Malaysia") {
+      const baseFee = pkg.priceMYR ?? (pkg.priceUSD ? Math.round(pkg.priceUSD * 4.4) : 130);
+      const admissionFee = pkg.admissionFeeMYR ?? 0;
+      return {
+        baseFee,
+        admissionFee,
+        totalAmount: baseFee + admissionFee,
+        currency: "MYR",
+      };
+    }
+
     if (formData.country === "India") {
       const baseFee = pkg.priceINR;
       const admissionFee = pkg.type === "GROUP" ? (pkg.admissionFeeINR ?? 0) : 0;
@@ -283,6 +318,7 @@ export default function PublicAdmissionPage() {
 
   const formatPrice = (amount: number, currency: string) => {
     if (currency === "AED") return `AED ${amount.toLocaleString()}`;
+    if (currency === "MYR") return `RM ${amount.toLocaleString()}`;
     if (currency === "INR") return `₹${amount.toLocaleString("en-IN")}`;
     return `$${amount.toLocaleString()}`;
   };
@@ -395,12 +431,14 @@ export default function PublicAdmissionPage() {
       }`}>
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-base">{formData.country === "India" ? "🇮🇳" : formData.country === "UAE" ? "🇦🇪" : "🌍"}</span>
+            <span className="text-base">{formData.country === "India" ? "🇮🇳" : formData.country === "UAE" ? "🇦🇪" : formData.country === "Malaysia" ? "🇲🇾" : "🌍"}</span>
             <span className="font-bold">
               {formData.country === "India"
                 ? "Official India Online Admissions Open:"
                 : formData.country === "UAE"
                 ? "Official UAE & International Admissions Open:"
+                : formData.country === "Malaysia"
+                ? "Official Malaysia Online Admissions Open:"
                 : "Official International Admissions Open:"}
             </span>
             <span className="hidden sm:inline text-sky-100">
@@ -441,6 +479,10 @@ export default function PublicAdmissionPage() {
                 ) : formData.country === "UAE" ? (
                   <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 flex items-center gap-1">
                     🇦🇪 UAE Edition (AED)
+                  </span>
+                ) : formData.country === "Malaysia" ? (
+                  <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200 flex items-center gap-1">
+                    🇲🇾 Malaysia Edition (MYR RM)
                   </span>
                 ) : (
                   <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-bold border border-slate-200 flex items-center gap-1">
@@ -628,6 +670,11 @@ export default function PublicAdmissionPage() {
                         <span>🇦🇪 United Arab Emirates (AED د.إ)</span>
                         <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">UAE Official</span>
                       </div>
+                    ) : isMalaysiaLocked ? (
+                      <div className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 font-semibold flex items-center justify-between">
+                        <span>🇲🇾 Malaysia (MYR RM)</span>
+                        <span className="text-[10px] uppercase font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Malaysia Official</span>
+                      </div>
                     ) : (
                       <select
                         name="country"
@@ -637,6 +684,7 @@ export default function PublicAdmissionPage() {
                       >
                         <option value="India">🇮🇳 India (INR ₹)</option>
                         <option value="UAE">🇦🇪 United Arab Emirates (AED د.إ)</option>
+                        <option value="Malaysia">🇲🇾 Malaysia (MYR RM)</option>
                         <option value="USA">🇺🇸 United States (USD $)</option>
                         <option value="UK">🇬🇧 United Kingdom & International (USD $)</option>
                       </select>
@@ -760,6 +808,38 @@ export default function PublicAdmissionPage() {
                     </span>
                     <span className="bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1">
                       ♟️ RATED COACHES
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Malaysia Hero Flyer Showcase Banner */}
+            {formData.country === "Malaysia" && (
+              <div className="bg-gradient-to-r from-blue-950 via-indigo-950 to-slate-900 rounded-2xl p-6 text-white border border-sky-800/50 shadow-2xl relative overflow-hidden">
+                <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-amber-500/10 to-transparent pointer-events-none" />
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <span className="text-xl">🇲🇾</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+                        NOW OPEN IN MALAYSIA • AGES 5–17 YEARS
+                      </span>
+                      <span className="text-xs font-bold text-emerald-400">★ FIDE Rated Coaches</span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                      Premium Online Chess Coaching — Malaysia
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+                      Structured 1-on-1 Coaching (RM 180 – RM 912) & Small Group Coaching (2–4 Students, RM 130 – RM 370). Valid for 3 Months • Flexible Rescheduling.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap text-xs">
+                    <span className="bg-sky-500/20 text-sky-200 border border-sky-400/30 px-2.5 py-1 rounded-lg font-semibold">
+                      🎁 Free Assessment
+                    </span>
+                    <span className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-lg font-semibold">
+                      🏆 Weekly Tournaments
                     </span>
                   </div>
                 </div>
@@ -913,6 +993,8 @@ export default function PublicAdmissionPage() {
                           </div>
                         ) : formData.country === "UAE" ? (
                           "AED 0 (Exempt)"
+                        ) : formData.country === "Malaysia" ? (
+                          "RM 0 (Exempt)"
                         ) : (
                           "$5 / one-time"
                         )}
@@ -922,6 +1004,7 @@ export default function PublicAdmissionPage() {
                   </div>
 
                   {/* Level Filter Sub-Tabs */}
+                  {formData.country !== "Malaysia" && (
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
                     <button
                       type="button"
@@ -959,6 +1042,7 @@ export default function PublicAdmissionPage() {
                       <span>🔵 Intermediate & Advanced ({formData.country === "India" ? "₹900 / ₹1,700" : formData.country === "UAE" ? "AED 60 / AED 110" : "Option 1 & 2"})</span>
                     </button>
                   </div>
+                  )}
                 </div>
               )}
 
