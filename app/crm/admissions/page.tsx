@@ -229,7 +229,7 @@ export default function AdminAdmissionsPage() {
   const approvedCount = applications.filter((a) => a.status === "APPROVED").length;
   const totalRevenue = applications
     .filter((a) => a.status === "APPROVED")
-    .reduce((acc, curr) => acc + (curr.currency === "INR" ? curr.amount : curr.amount * 80), 0);
+    .reduce((acc, curr) => acc + (curr.currency === "INR" ? curr.amount : curr.currency === "MYR" ? curr.amount * 19 : curr.currency === "AED" ? curr.amount * 23 : curr.amount * 80), 0);
 
   return (
     <CRMShellLayout>
@@ -505,6 +505,8 @@ export default function AdminAdmissionsPage() {
                             ? `₹${app.amount.toLocaleString("en-IN")}`
                             : app.currency === "AED"
                             ? `AED ${app.amount.toLocaleString()}`
+                            : app.currency === "MYR"
+                            ? `RM ${app.amount.toLocaleString()}`
                             : `$${app.amount}`}
                         </div>
                         <span className="text-[10px] text-gray-400">One-time fee</span>
