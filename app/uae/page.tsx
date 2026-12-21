@@ -344,7 +344,7 @@ export default function UAEFeesPage() {
                     </td>
                     <td className="py-4 px-4 text-right">
                       <Link
-                        href={`/admission?country=uae&type=${selectedFormat}`}
+                        href={`/admission?country=uae&type=${selectedFormat}&classes=${row.classes}`}
                         className="inline-flex items-center gap-1 text-xs font-bold text-white bg-slate-900 hover:bg-black px-3 py-1.5 rounded-lg transition-all"
                       >
                         <span>Enroll</span>
