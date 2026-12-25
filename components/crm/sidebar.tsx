@@ -169,8 +169,9 @@ export default function CRMSidebar({
                     {visibleSections.map((section) => (
                         <div key={section.label} className="mb-2">
                             {!collapsed && (
-                                <div className="px-3 pt-4 pb-2 text-[10px] font-bold text-white/30 uppercase tracking-widest">
-                                    {section.label}
+                                <div className="px-3 pt-4 pb-2 text-[10px] font-bold text-white/30 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span>{section.label}</span>
+                                    {section.label === "Student" && <span aria-hidden="true">🎄</span>}
                                 </div>
                             )}
                             {collapsed && <div className="border-t border-white/10 my-2" />}

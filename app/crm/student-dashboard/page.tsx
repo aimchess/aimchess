@@ -470,11 +470,19 @@ export default function StudentDashboardPage() {
               </label>
             </div>
             <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-emerald-200 text-[11px] font-bold mb-2">
+                <span aria-hidden="true">🎄</span>
+                <span>Happy Holidays &amp; New Year!</span>
+                <span aria-hidden="true">✨</span>
+              </div>
               <h1 className="text-2xl md:text-3xl font-bold mb-2 tracking-tight">
                 {isParentMode ? `Parent Portal for ${session?.user?.name}` : `Welcome back, ${session?.user?.name}! 🧠♟️`}
               </h1>
               <p className="text-sky-200 text-sm">
                 {isParentMode ? 'Track class session summaries, downloads, attendance, and feedback logs.' : 'Keep training and climbing the club leaderboards!'}
+              </p>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-200 bg-white/10 px-3 py-1 rounded-full border border-white/15">
+                <span>Keep Learning, Keep Growing! ♟️</span>
               </p>
             </div>
           </div>
